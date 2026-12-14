@@ -1,9 +1,7 @@
 # Week 12 - JWT Login & Proteksi API
 
-Nama: ____________________
-NIM: ____________________
-
----
+Nama: Kin Mahmud Abbasil
+NIM: 2411502004
 
 ## Question 1: Mengapa JWT lebih baik daripada session-based authentication?
 
@@ -29,7 +27,7 @@ Alasan lain:
 - **Pemisahan konfigurasi dan kode**: kode yang sama bisa dijalankan di lokal, staging, dan produksi dengan secret berbeda tanpa mengubah file.
 - **Rotasi secret**: secret bisa diganti kapan saja tanpa mengubah kode atau melakukan commit ulang.
 - **Praktik 12-factor app**: konfigurasi sensitif disimpan di environment, bukan di file yang di-version control.
-- Di lab ini `application.properties` hanya menyatakan *nama* konfigurasi yang dibutuhkan (`app.jwt.secret=${JWT_SECRET}`), sedangkan *nilainya* diambil dari environment variable.
+- Di lab ini `application.properties` hanya menyatakan _nama_ konfigurasi yang dibutuhkan (`app.jwt.secret=${JWT_SECRET}`), sedangkan _nilainya_ diambil dari environment variable.
 
 Catatan: Base64 hanya encoding, bukan enkripsi. Menulis secret Base64 di repository tetap tidak aman.
 
@@ -47,15 +45,12 @@ Spring Security memutuskan boleh/tidaknya akses pada tahap otorisasi, yang berja
 
 Dengan `.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)`, identitas pengguna sudah tersedia lebih dulu, sehingga aturan `requestMatchers("/api/products/**").authenticated()` bisa lolos. Selain itu filter JWT juga berjalan sebelum form login/Basic Auth yang dinonaktifkan, jadi mekanisme autentikasi yang dipakai benar-benar hanya Bearer token.
 
-
 ## Question 4: Mengapa endpoint `/api/auth/**` harus public, sedangkan `/api/products/**` harus authenticated?
 
-- **`/api/auth/**` harus public** karena endpoint login adalah **pintu masuk** untuk mendapatkan token. Saat memanggil `POST /api/auth/login`, pengguna belum punya token. Kalau endpoint ini diproteksi, terjadi deadlock: untuk dapat token harus login, tapi untuk login harus punya token. Karena itu `permitAll()`.
-- **`/api/products/**` harus authenticated** karena berisi **data/resource yang dilindungi** (CRUD produk). Hanya pengguna yang sudah login dan memegang token valid yang boleh membaca atau mengubah data. Aturan `.authenticated()` membuat semua method (GET, POST, PUT, DELETE) menolak request tanpa token atau dengan token tidak valid (401).
+- **`/api/auth/**`harus public** karena endpoint login adalah **pintu masuk** untuk mendapatkan token. Saat memanggil`POST /api/auth/login`, pengguna belum punya token. Kalau endpoint ini diproteksi, terjadi deadlock: untuk dapat token harus login, tapi untuk login harus punya token. Karena itu `permitAll()`.
+- **`/api/products/**`harus authenticated** karena berisi **data/resource yang dilindungi** (CRUD produk). Hanya pengguna yang sudah login dan memegang token valid yang boleh membaca atau mengubah data. Aturan`.authenticated()` membuat semua method (GET, POST, PUT, DELETE) menolak request tanpa token atau dengan token tidak valid (401).
 
 Prinsipnya: endpoint yang memberi akses awal bersifat publik, endpoint yang menyajikan data bisnis bersifat terlindungi.
-
-
 
 ## Question 5: Mengapa token yang sudah dikirim dari browser masih valid setelah logout di frontend?
 
